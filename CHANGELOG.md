@@ -37,6 +37,12 @@ Primeira fatia: **kernel SIMD no hot path**.
   (interseção densa de N conjuntos).
 - Benchmarks reproduzíveis em `bench/simd_path_bench_test.go` (merge x denso,
   kernel x escalar, API pública antes x depois).
+- Crate **`setrixdb-sys`** (`rust/`) — bindings FFI + wrapper seguro sobre a ABI C
+  (`libsetrixdb.so`): `unsafe` isolado no módulo `sys`, `Drop` liberando o handle
+  exatamente uma vez, `Clone` com cópia real e `Send + Sync` justificado pelo
+  registro protegido do lado Go. O `build.rs` compila a ABI com
+  `go build -buildmode=c-shared` (ou aceita `SETRIXDB_LIB`), com job `rust` no
+  CI (fmt, clippy `-D warnings`, `cargo test`, exemplo).
 
 ### Added (fatia 3 — híbrido denso/esparso por shard em runtime)
 
