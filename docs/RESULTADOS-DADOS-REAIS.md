@@ -131,3 +131,39 @@ Com universo **denso** (25M IDs) e conjuntos grandes, o **bitset** é ao mesmo t
 **muito menor** que a lista ordenada: a memória do bitset é `universo/8` (constante no universo),
 enquanto a lista guarda 8 bytes por membro. É o caso de uso onde o motor brilha — e onde a escolha de
 representação decide o resultado.
+
+### Reproduzir
+
+```bash
+bash bench/movielens25m.sh                              # baixa o ml-25m.zip (~250 MB) e roda tudo
+bash bench/movielens25m.sh --data-dir /caminho/ml-25m   # usa CSVs já baixados
+bash bench/movielens25m.sh --bench 500                  # mede latência (melhor de N)
+```
+
+O script deriva as facetas com `bench/movielens25m` (ID = índice da linha em `ratings.csv`),
+constrói cada conjunto com `setrixdb build`, roda as três consultas com `setrixdb intersect` e
+confere **cada resultado** contra `LC_ALL=C sort | comm` — se divergir, sai com erro.
+
+Reproduzido em **02/01/2027** (VPS 2 vCPU, Go 1.22, `--bench 200`):
+
+| Faceta | membros |
+|---|---|
+| nota ≥ 4,0 | 12.452.811 |
+| Drama | 10.962.833 |
+| Comédia | 8.926.230 |
+| anos 2000 | 6.885.160 |
+
+| Consulta | resultado | `sort`/`comm` |
+|---|---|---|
+| Drama E anos 2000 E nota ≥ 4 | 1.634.044 | ✅ idêntico |
+| Drama E nota ≥ 4 | 6.096.563 | ✅ idêntico |
+| Comédia E nota ≥ 4 E anos 2000 | 965.683 | ✅ idêntico |
+
+Latência no caminho de merge da CLI (`--bench 200`, melhor de): 69,8 ms · 81,0 ms · 93,7 ms.
+
+**Ressalva de exatidão:** Drama, Comédia, nota ≥ 4 e a consulta *Drama E nota ≥ 4* batem
+exatamente com a medição original. `anos 2000` mede **6.885.160** (+186 vs. 6.884.974 acima), então
+as duas consultas que incluem a década ficam +17/+6. Todas as derivações testadas para o ano
+(âncora no fim do título, primeira ou última ocorrência de `(yyyy)`) dão o mesmo 6.885.160 — o
+número antigo veio de uma derivação anterior que perdia 186 avaliações. O efeito é 0,003% na
+faceta e não muda nenhuma conclusão; a partir daqui a referência é o script.

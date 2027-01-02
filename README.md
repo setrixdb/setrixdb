@@ -189,6 +189,9 @@ between cluster nodes.
 
 ## 7. Performance test (ops/second)
 
+Scale benchmark with real data (MovieLens 25M, facets) is reproducible:
+`bash bench/movielens25m.sh` — see [`docs/RESULTADOS-DADOS-REAIS.md`](docs/RESULTADOS-DADOS-REAIS.md#7-escala-10m--movielens-25m-25-milhões-de-avaliações-reais).
+
 There are two ways to measure:
 
 ```bash
