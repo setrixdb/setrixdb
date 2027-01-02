@@ -180,6 +180,7 @@ between cluster nodes.
 │   ├── setrixdb/                 ← CLI (build/info/has/intersect/bench)
 │   ├── setrixdb-server/          ← HTTP/JSON server
 │   └── setrixdb-capi/            ← C ABI (c-shared)
+├── pkg/client/                   ← Go client for the HTTP/JSON API
 ├── examples/                     ← runnable examples (busca_paralela, capi)
 ├── rust/                         ← crate `setrixdb-sys` (wrapper seguro sobre a ABI C)
 └── bench/                        ← `go test -bench` benchmarks
@@ -283,6 +284,25 @@ between restarts, mount a volume on `/data`: `docker run -p 8080:8080 -v sxdata:
 The image is built with `CGO_ENABLED=0`, so the SIMD kernel uses the portable scalar fallback
 (that is the documented behavior); for the AVX-512 tier run the binary from the host
 (`go build ./cmd/setrixdb-server`).
+
+### Go client (`pkg/client`)
+
+```go
+import "github.com/setrixdb/setrixdb/pkg/client"
+
+c := client.New("http://localhost:8080") // client.WithToken("…") se o server usa -token
+
+_ = c.PutSet("a", []uint64{1, 2, 3})
+_ = c.PutSet("b", []uint64{3, 4, 5})
+
+n, _ := c.Intersect("a", "b")       // 1 (contagem)
+ids, _ := c.IntersectIDs("a", "b")  // [3] (list=true)
+ok, _ := c.Has("a", 2)              // true
+u, _ := c.Union("a", "b")           // 5
+```
+
+Also: `Sets()`, `SetInfo(name)`, `DeleteSet(name)`, `Health()`. Erros do servidor voltam como
+`*client.APIError` (com `StatusCode`, `Message` e `IsNotFound()`).
 
 ## 12. C ABI (FFI) — embed in C/C++/Rust/Python
 
