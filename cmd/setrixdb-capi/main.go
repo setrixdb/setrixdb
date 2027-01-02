@@ -70,6 +70,30 @@ func sx_set_len(h C.longlong) C.longlong {
 	return C.longlong(set.Len())
 }
 
+// sx_set_ids: preenche *out com os IDs do conjunto (malloc, ordem crescente).
+//
+//export sx_set_ids
+func sx_set_ids(h C.longlong, out **C.uint64_t, outN *C.longlong) C.int {
+	mu.Lock()
+	set, ok := reg[int64(h)]
+	mu.Unlock()
+	if !ok {
+		return 0
+	}
+	ids := set.IDs()
+	if len(ids) == 0 {
+		*out = nil
+		*outN = 0
+		return 1
+	}
+	buf := C.malloc(C.size_t(len(ids)) * C.size_t(8))
+	sl := unsafe.Slice((*uint64)(buf), len(ids))
+	copy(sl, ids)
+	*out = (*C.uint64_t)(buf)
+	*outN = C.longlong(len(ids))
+	return 1
+}
+
 //export sx_set_has
 func sx_set_has(h C.longlong, id C.uint64_t) C.int {
 	mu.Lock()
