@@ -182,6 +182,7 @@ between cluster nodes.
 │   └── setrixdb-capi/            ← C ABI (c-shared)
 ├── pkg/client/                   ← Go client for the HTTP/JSON API
 ├── examples/                     ← runnable examples (busca_paralela, capi)
+├── python/                       ← Python package (ctypes over the C ABI)
 ├── rust/                         ← crate `setrixdb-sys` (wrapper seguro sobre a ABI C)
 └── bench/                        ← `go test -bench` benchmarks
 ```
@@ -319,6 +320,7 @@ long long  sx_set_new();
 int        sx_set_add_many(long long h, uint64_t* ids, long long n);
 long long  sx_set_len(long long h);
 int        sx_set_has(long long h, uint64_t id);
+int        sx_set_ids(long long h, uint64_t** out, long long* n);
 long long  sx_intersect_many(long long a, long long b);
 int        sx_intersect_ids(long long a, long long b, uint64_t** out, long long* n);
 int        sx_set_free(long long h);
@@ -326,6 +328,24 @@ void       sx_free(void* p);
 ```
 
 Ready-made examples in [`examples/capi/`](examples/capi) — tested from **C** (gcc) and **Python** (ctypes).
+
+### Python package (`python/`)
+
+```bash
+python/build_lib.sh    # compiles the C ABI into python/setrixdb/_lib/ (Go + gcc)
+```
+
+```python
+from setrixdb import Set
+
+a = Set([1, 2, 3, 4])
+b = Set([3, 4, 5, 6])
+a.has(3)              # True
+a.intersect(b).ids()  # [3, 4]
+a.union(b).ids()      # [1, 2, 3, 4, 5, 6]
+```
+
+See [`python/README.md`](python/README.md). Tests: `python3 -m pytest -q` (run by the `python` CI job).
 
 ## 13. Contributing
 

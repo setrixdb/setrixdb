@@ -1,0 +1,32 @@
+# Copyright (c) 2026 SetrixDB
+# SPDX-License-Identifier: Apache-2.0
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "setrixdb"
+version = "0.1.1"
+description = "Python binding for SetrixDB — exact set operations over uint64 IDs (ctypes over the C ABI)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [{ name = "SetrixDB", email = "contato@setrixdb.com" }]
+keywords = ["set", "intersection", "bitset", "simd", "index"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Go",
+    "Topic :: Database :: Database Engines/Servers",
+]
+
+[project.urls]
+Homepage = "https://setrixdb.com"
+Repository = "https://github.com/setrixdb/setrixdb"
+
+[tool.setuptools]
+packages = ["setrixdb"]
+
+[tool.setuptools.package-data]
+setrixdb = ["_lib/*.so", "_lib/*.dylib"]

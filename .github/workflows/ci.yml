@@ -52,3 +52,21 @@ jobs:
         run: cargo test
       - name: Exemplo
         run: cargo run --example audiencia
+
+  python:
+    # Binding Python (`python/`): compila a C ABI (cgo) e roda o pytest.
+    # Sem action de terceiro: o python3 do runner e `pip install pytest`.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.22'
+      - name: Build da lib + testes
+        run: |
+          bash build_lib.sh
+          python3 -m pip install --quiet pytest
+          python3 -m pytest -q

@@ -25,3 +25,12 @@ coverage.txt
 *.key
 *.p12
 *.log
+
+# artefatos do binding Python (gerados por python/build_lib.sh)
+/python/setrixdb/_lib/*.so
+/python/setrixdb/_lib/*.dylib
+/python/setrixdb/_lib/*.h
+/python/**/__pycache__/
+/python/*.egg-info/
+/python/build/
+/python/dist/
