@@ -1,0 +1,11 @@
+.git
+.github
+CHANGELOG.md
+docs
+rust
+python
+bench
+testdata
+*.sxset
+data/
+dist/

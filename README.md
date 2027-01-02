@@ -181,6 +181,7 @@ between cluster nodes.
 │   ├── setrixdb-server/          ← HTTP/JSON server
 │   └── setrixdb-capi/            ← C ABI (c-shared)
 ├── examples/                     ← runnable examples (busca_paralela, capi)
+├── rust/                         ← crate `setrixdb-sys` (wrapper seguro sobre a ABI C)
 └── bench/                        ← `go test -bench` benchmarks
 ```
 
@@ -252,10 +253,10 @@ package** `setrixdb`; packages under `internal/` are **not** importable by desig
 ```bash
 go run ./cmd/setrixdb-server -addr :8080
 
-curl -X PUT localhost:8080/sets/a -d '{"ids":[1,2,3]}'
-curl -X PUT localhost:8080/sets/b -d '{"ids":[3,4,5]}'
-curl -X POST localhost:8080/intersect -d '{"sets":["a","b"]}'
-# {"count":1,"sets":["a","b"]}
+curl -X PUT localhost:8080/sets/a -H 'Content-Type: application/json' -d '{"ids":[1,2,3]}'
+curl -X PUT localhost:8080/sets/b -H 'Content-Type: application/json' -d '{"ids":[3,4,5]}'
+curl -X POST localhost:8080/intersect -H 'Content-Type: application/json' -d '{"sets":["a","b"],"list":true}'
+# {"count":1,"ids":[3],"sets":["a","b"]}
 ```
 
 Routes: `/health`, `/sets`, `PUT|GET|DELETE /sets/{name}`, `GET /sets/{name}/has?id=`, `POST /intersect`,
@@ -264,6 +265,24 @@ Routes: `/health`, `/sets`, `PUT|GET|DELETE /sets/{name}`, `GET /sets/{name}/has
 **Set persistence:** start with `-data ./data` and each set is written to `./data/<name>.sxset`
 (reloaded on boot). We persist **sets of IDs** — not payloads — keeping SetrixDB as an
 **engine/index**.
+
+### Docker (quickstart)
+
+```bash
+docker build -t setrixdb .
+docker run --rm -p 8080:8080 setrixdb
+
+curl -X PUT localhost:8080/sets/a -H 'Content-Type: application/json' -d '{"ids":[1,2,3]}'
+curl -X PUT localhost:8080/sets/b -H 'Content-Type: application/json' -d '{"ids":[3,4,5]}'
+curl -X POST localhost:8080/intersect -H 'Content-Type: application/json' -d '{"sets":["a","b"],"list":true}'
+# {"count":1,"ids":[3],"sets":["a","b"]}
+```
+
+Multi-stage build (Go 1.22 → `distroless/static`, ~16 MB, user `nonroot`, no shell). To keep sets
+between restarts, mount a volume on `/data`: `docker run -p 8080:8080 -v sxdata:/data setrixdb`.
+The image is built with `CGO_ENABLED=0`, so the SIMD kernel uses the portable scalar fallback
+(that is the documented behavior); for the AVX-512 tier run the binary from the host
+(`go build ./cmd/setrixdb-server`).
 
 ## 12. C ABI (FFI) — embed in C/C++/Rust/Python
 
