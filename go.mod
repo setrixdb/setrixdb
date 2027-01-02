@@ -4,7 +4,7 @@ go 1.22
 
 require (
 	github.com/RoaringBitmap/roaring v1.9.4
-	github.com/bits-and-blooms/bloom/v3 v3.7.2
+	github.com/bits-and-blooms/bloom/v3 v3.7.3
 )
 
 require (
